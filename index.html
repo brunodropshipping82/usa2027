@@ -46,7 +46,7 @@ section{display:none}section.on{display:block}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101622;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{margin:0;padding:0;min-width:0;background:none;color:var(--mut);font-size:12px}
 nav button.on{background:#222c40;color:var(--gold)}
-#toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#eef2f8;color:#0b0f17;border-radius:12px;padding:12px;text-align:center;display:none}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#eef2f8;color:#0b0f17;border-radius:12px;padding:12px;text-align:center;display:none;z-index:20}
 </style>
 </head>
 <body>
@@ -97,12 +97,12 @@ nav button.on{background:#222c40;color:var(--gold)}
 <form class="card" id="fConta">
 <h2>Nova conta</h2>
 <label for="cDesc">Nome da conta</label><input id="cDesc" maxlength="80" required>
-<label for="cVal">Valor</label><input id="cVal" inputmode="decimal" placeholder="0,00">
+<label for="cVal">Valor</label><input id="cVal" inputmode="decimal" placeholder="0,00" required>
 <label for="cData">Vencimento</label><input type="date" id="cData" required>
 <label for="cCat">Categoria</label><select id="cCat"></select>
 <label class="row" style="justify-content:flex-start"><input type="checkbox" id="cMensal" style="width:24px;min-height:24px;-webkit-appearance:auto;appearance:auto"> Repete todo mês</label>
 <small>A do mês seguinte é criada quando você marcar como paga.</small>
-<button>Salvar conta</button>
+<button type="submit">Salvar conta</button>
 </form>
 </section>
 
@@ -149,8 +149,6 @@ nav button.on{background:#222c40;color:var(--gold)}
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script>
-/* COLE AQUI a configuração do seu projeto Firebase, no lugar de null:
-   var FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}; */
 var FIREBASE_CONFIG={apiKey:"AIzaSyBKDaRBkHq1pHnU8OvKT5i3zO8K1M3UvIg",authDomain:"usa-2027-c1e8f.firebaseapp.com",projectId:"usa-2027-c1e8f",storageBucket:"usa-2027-c1e8f.firebasestorage.app",messagingSenderId:"503233710614",appId:"1:503233710614:web:297c7444c1d84b6aebc337"};
 (function(){
 "use strict";
@@ -183,9 +181,15 @@ function clean(o){
 var S=clean();
 try{var raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}catch(e){}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.tm);t.tm=setTimeout(function(){t.style.display="none"},3200)}
+function saveLocal(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}
+}
 function save(msg){
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg="Sem armazenamento: os dados somem ao fechar."}
-  push();render();if(msg)toast(msg);
+  var ok=saveLocal();
+  push();
+  render();
+  if(!ok)return toast("Sem armazenamento local: dados podem sumir ao fechar.");
+  if(msg)toast(msg);
 }
 var liq=function(g){return g.bar+g.moto-g.comb};
 var sum=function(a,f){return a.reduce(function(t,x){return t+f(x)},0)};
@@ -242,7 +246,6 @@ $("filtro").innerHTML='<option value="">Todas as categorias</option>'+$("eCat").
 $("mes").value=day().slice(0,7);$("gData").value=$("eData").value=day();$("base").value=String(S.base).replace(".",",");
 $("mes").onchange=$("filtro").onchange=render;
 
-/* toque duplo no lugar de confirm() */
 function armed(b){
   if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.old;return true}
   b.dataset.arm=1;b.dataset.old=b.textContent;b.textContent="Confirmar?";
@@ -284,9 +287,14 @@ $("cCat").innerHTML=$("eCat").innerHTML;$("cCat").value=CATS[1];
 $("mesC").value=day().slice(0,7);$("cData").value=day();$("mesC").onchange=renderContas;
 $("fConta").onsubmit=function(e){
   e.preventDefault();
-  var v=num($("cVal").value);if(!v)return toast("Digite o valor da conta.");
-  S.contas.push({id:uid(),data:$("cData").value,valor:v,cat:$("cCat").value,desc:$("cDesc").value.trim(),pago:false,mensal:$("cMensal").checked});
-  $("cVal").value=$("cDesc").value="";$("cMensal").checked=false;save("Conta salva");
+  var desc=$("cDesc").value.trim(),v=num($("cVal").value),dt=$("cData").value;
+  if(!desc)return toast("Digite o nome da conta.");
+  if(!v)return toast("Digite um valor maior que zero.");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))return toast("Escolha uma data válida.");
+  S.contas.push({id:uid(),data:dt,valor:v,cat:$("cCat").value,desc:desc,pago:false,mensal:$("cMensal").checked});
+  if(dt.slice(0,7)>$("mesC").value)$("mesC").value=dt.slice(0,7);
+  $("cVal").value=$("cDesc").value="";$("cMensal").checked=false;
+  save("Conta salva");
 };
 $("fGasto").onsubmit=function(e){
   e.preventDefault();
@@ -295,7 +303,6 @@ $("fGasto").onsubmit=function(e){
   $("eVal").value=$("eDesc").value="";save("Gasto salvo");
 };
 
-/* IA Texto: a primeira regra que combinar vence */
 var RULES=[
   [/pe[çc]a|reparo|oficina|pneu|conserto|[óo]leo|rela[çc][ãa]o|pastilha/,5],
   [/gasolina|combust|etanol|abasteci/,4],
@@ -371,45 +378,61 @@ $("imp").onchange=function(){
   r.readAsText(f);
 };
 $("wipe").onclick=function(){if(armed(this)){S=clean();$("base").value="5900";$("res").innerHTML="";save("Dados apagados")}};
+
 /* ---------- Sincronização (Firebase) ---------- */
 var SKEY="usa_2027_sync_v1",COLS=["ganhos","gastos","contas"],ref=null,db=null,offs=[];
 var vazio=function(uid){return{uid:uid||"",base:5900,ganhos:{},gastos:{},contas:{}}};
 var shadow=vazio();
 try{shadow=JSON.parse(localStorage.getItem(SKEY))||shadow;shadow.contas=shadow.contas||{}}catch(e){}
-var keep=function(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(shadow))}catch(e){}};
+function persistShadow(){try{localStorage.setItem(SKEY,JSON.stringify(shadow))}catch(e){}}
 var mapa=function(a){var m={};a.forEach(function(x){m[x.id]=JSON.stringify(x)});return m};
 function falha(e){
   var m=e&&e.code==="permission-denied"?"Acesso negado: confira as regras do Firestore.":"Falha ao sincronizar ("+(e&&e.code||"erro")+").";
   $("st").textContent=$("syncMsg").textContent=m;toast(m);
 }
-/* envia só o que mudou desde a última sincronização */
 function push(){
   if(!ref)return;
   COLS.forEach(function(n){
-    var now=mapa(S[n]),old=shadow[n];
-    Object.keys(now).forEach(function(id){if(now[id]!==old[id])ref.collection(n).doc(id).set(JSON.parse(now[id])).catch(falha)});
-    Object.keys(old).forEach(function(id){if(!(id in now))ref.collection(n).doc(id).delete().catch(falha)});
-    shadow[n]=now;
+    var now=mapa(S[n]),old=shadow[n]||{};
+    Object.keys(now).forEach(function(id){
+      if(now[id]!==old[id]){
+        var payload=JSON.parse(now[id]);
+        ref.collection(n).doc(id).set(payload).then(function(){
+          shadow[n][id]=now[id];persistShadow();
+        }).catch(falha);
+      }
+    });
+    Object.keys(old).forEach(function(id){
+      if(!(id in now)){
+        ref.collection(n).doc(id).delete().then(function(){
+          delete shadow[n][id];persistShadow();
+        }).catch(falha);
+      }
+    });
   });
-  if(S.base!==shadow.base){ref.collection("config").doc("main").set({base:S.base}).catch(falha);shadow.base=S.base}
-  keep();
+  if(S.base!==shadow.base){
+    var baseVal=S.base;
+    ref.collection("config").doc("main").set({base:baseVal}).then(function(){
+      shadow.base=baseVal;persistShadow();
+    }).catch(falha);
+  }
 }
 function ligar(user){
   var r=db.collection("users").doc(user.uid);
   r.collection("config").doc("main").get({source:"server"}).catch(function(e){if(e.code!=="unavailable")throw e}).then(function(){
-    if(shadow.uid!==user.uid)shadow=vazio(user.uid);
+    if(shadow.uid!==user.uid){shadow=vazio(user.uid);persistShadow()}
     ref=r;push();
     COLS.forEach(function(n){
       offs.push(r.collection(n).onSnapshot({includeMetadataChanges:true},function(q){
-        if(q.metadata.fromCache&&q.empty&&Object.keys(shadow[n]).length)return;
+        if(q.metadata.fromCache&&q.empty&&Object.keys(shadow[n]||{}).length)return;
         var o={};o[n]=q.docs.map(function(d){return d.data()});
-        S[n]=clean(o)[n];shadow[n]=mapa(S[n]);keep();render();
+        S[n]=clean(o)[n];shadow[n]=mapa(S[n]);saveLocal();persistShadow();render();
         $("st").textContent=q.metadata.fromCache||q.metadata.hasPendingWrites?"Aguardando conexão":"Sincronizado";
       },falha));
     });
     offs.push(r.collection("config").doc("main").onSnapshot(function(d){
       if(!d.exists)return;
-      S.base=shadow.base=clean(d.data()).base;$("base").value=String(S.base).replace(".",",");keep();render();
+      S.base=shadow.base=clean(d.data()).base;$("base").value=String(S.base).replace(".",",");saveLocal();persistShadow();render();
     },falha));
   }).catch(falha);
 }
@@ -419,7 +442,7 @@ function iniciarSync(){
     $("syncMsg").textContent=FIREBASE_CONFIG?"Sem conexão com o Firebase. Abra de novo com internet.":"Falta colar a configuração do Firebase no index.html.";
     $("loginBox").hidden=true;btn.onsubmit=function(e){e.preventDefault()};return;
   }
-  firebase.initializeApp(FIREBASE_CONFIG);
+  if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
   db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(function(){});
   var auth=firebase.auth();
   function entrar(metodo){
@@ -433,7 +456,7 @@ function iniciarSync(){
   $("sair").onclick=function(){
     if(!navigator.onLine)return toast("Conecte à internet antes de sair.");
     if(!armed(this))return;
-    offs.forEach(function(f){f()});ref=null;
+    offs.forEach(function(f){f()});offs=[];ref=null;
     try{localStorage.removeItem(KEY);localStorage.removeItem(SKEY)}catch(e){}
     auth.signOut().then(function(){location.reload()});
   };
