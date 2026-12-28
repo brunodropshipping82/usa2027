@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<!-- IMPORTANTE: suba o arquivo "apple-touch-icon.png" na MESMA pasta deste index.html.
+     É ele que aparece como ícone na Tela de Início do iPhone. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>USA 2027</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="USA 2027">
+<meta name="theme-color" content="#0b0f17">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131a26'/%3E%3Cpath d='M32 9l6 15 16 1-12 11 4 16-14-9-14 9 4-16-12-11 16-1z' fill='%23d9b45b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--card:#131a26;--line:#263147;--txt:#eef2f8;--mut:#93a0b8;--gold:#e0bd66;--blue:#4aa8ff;--red:#e5545e;--green:#4fd19a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
+header{display:flex;align-items:center;gap:12px;padding:12px 0}
+header img{width:48px;height:48px;border-radius:12px}
+h1{font:800 24px ui-rounded,-apple-system,sans-serif;color:var(--gold)}
+h2{font-size:17px;margin-bottom:10px}
+.pole{height:5px;border-radius:3px;margin-bottom:14px;background:repeating-linear-gradient(115deg,var(--red) 0 12px,#eef2f8 12px 24px,var(--blue) 24px 36px,#eef2f8 36px 48px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.full{grid-column:1/-1}
+small,.mut{color:var(--mut);font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:48px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;-webkit-appearance:none;appearance:none}
+input[type=date],input[type=month]{display:block;min-width:0;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+textarea{min-height:130px}
+button,.btn{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--gold);color:#17120a;font-family:inherit;font-size:16px;font-weight:700;margin-top:12px;cursor:pointer;text-align:center;line-height:50px}
+.sec{background:#222c40;color:var(--txt)}
+.del{width:auto;min-height:40px;line-height:40px;padding:0 12px;margin:0;background:#222c40;color:var(--red)}
+:focus-visible{outline:2px solid var(--blue)}
+.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin:5px 0 12px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item div{min-width:0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+section{display:none}section.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101622;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{margin:0;padding:0;min-width:0;background:none;color:var(--mut);font-size:12px}
+nav button.on{background:#222c40;color:var(--gold)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#eef2f8;color:#0b0f17;border-radius:12px;padding:12px;text-align:center;display:none}
+</style>
+</head>
+<body>
+<header>
+<img id="logo" src="apple-touch-icon.png" alt="">
+<div><h1>USA 2027</h1><small id="st">Somente neste aparelho</small></div>
+</header>
+<div class="pole"></div>
+
+<section id="hoje" class="on">
+<label for="mes">Mês do resumo</label><input type="month" id="mes">
+<div class="grid" style="margin-top:12px">
+<div class="card kpi"><small>Entradas (líq.)</small><b id="kIn" style="color:var(--green)"></b></div>
+<div class="card kpi"><small>Gastos</small><b id="kOut" style="color:var(--red)"></b></div>
+<div class="card kpi full"><small>Sobra livre</small><b id="kLeft" style="font-size:32px"></b></div>
+<div class="card full"><div class="row"><span>Base fixa mensal</span><strong id="kBase"></strong></div><div class="bar"><i id="baseBar"></i></div><small id="baseTxt"></small></div>
+</div>
+<form class="card" id="fGanho">
+<h2>Lançar ganhos</h2>
+<label for="gBar">Barbearia (líquido)</label><input id="gBar" inputmode="decimal" placeholder="0,00">
+<label for="gMoto">Moto (bruto)</label><input id="gMoto" inputmode="decimal" placeholder="0,00">
+<label for="gComb">Combustível / manutenção</label><input id="gComb" inputmode="decimal" placeholder="0,00">
+<small>Já é descontado da moto. Não repita na aba Gastos.</small>
+<label for="gData">Data</label><input type="date" id="gData" required>
+<button>Salvar ganhos</button>
+</form>
+</section>
+
+<section id="gastos">
+<form class="card" id="fGasto">
+<h2>Novo gasto</h2>
+<label for="eVal">Valor</label><input id="eVal" inputmode="decimal" placeholder="0,00">
+<label for="eCat">Categoria</label><select id="eCat"></select>
+<label for="eDesc">No que foi gasto</label><input id="eDesc" maxlength="120">
+<label for="ePag">Forma de pagamento</label><select id="ePag"><option>Pix</option><option>Débito</option><option>Crédito</option><option>Dinheiro</option></select>
+<label for="eData">Data</label><input type="date" id="eData" required>
+<button>Salvar gasto</button>
+</form>
+<div class="card"><h2>Por categoria</h2><div id="resumo"></div></div>
+<div class="card"><h2>Gastos do mês</h2><select id="filtro" aria-label="Filtrar categoria"></select><div id="lista"></div></div>
+</section>
+
+<section id="contas">
+<label for="mesC">Mês</label><input type="month" id="mesC">
+<div class="card kpi" style="margin-top:12px"><small>Falta pagar (com atrasadas)</small><b id="cTot" style="color:var(--gold);font-size:28px"></b></div>
+<div class="card"><h2>Pendentes</h2><label for="cPag">Pagar com</label><select id="cPag"><option>Pix</option><option>Débito</option><option>Crédito</option><option>Dinheiro</option></select><div id="pend"></div></div>
+<div class="card"><h2>Pagas no mês</h2><div id="pagas"></div></div>
+<form class="card" id="fConta">
+<h2>Nova conta</h2>
+<label for="cDesc">Nome da conta</label><input id="cDesc" maxlength="80" required>
+<label for="cVal">Valor</label><input id="cVal" inputmode="decimal" placeholder="0,00">
+<label for="cData">Vencimento</label><input type="date" id="cData" required>
+<label for="cCat">Categoria</label><select id="cCat"></select>
+<label class="row" style="justify-content:flex-start"><input type="checkbox" id="cMensal" style="width:24px;min-height:24px;-webkit-appearance:auto;appearance:auto"> Repete todo mês</label>
+<small>A do mês seguinte é criada quando você marcar como paga.</small>
+<button>Salvar conta</button>
+</form>
+</section>
+
+<section id="ia">
+<div class="card">
+<h2>Colar resumo</h2>
+<textarea id="txt" aria-label="Resumo" placeholder="barbearia 180, moto 130, gasolina 28, mercado 65"></textarea>
+<small>Separe os itens por vírgula ou linha. Aceita “ontem”, “débito”, “crédito” e “dinheiro” (sem isso, é Pix). Tudo entra com a data de hoje.</small>
+<button id="parse">Lançar automaticamente</button>
+<div id="res"></div>
+</div>
+</section>
+
+<section id="hist"><div class="card"><h2>Ganhos lançados</h2><div id="ganhos"></div></div></section>
+
+<section id="config">
+<form class="card" id="fLogin">
+<h2>Sincronizar aparelhos</h2>
+<small id="syncMsg">Use o mesmo e-mail e senha nos dois aparelhos.</small>
+<div id="loginBox">
+<label for="email">E-mail</label><input id="email" type="email" autocomplete="username" autocapitalize="off">
+<label for="senha">Senha (mínimo 6 caracteres)</label><input id="senha" type="password" autocomplete="current-password">
+<button>Entrar</button><button type="button" class="sec" id="criar">Criar conta</button>
+</div>
+<button type="button" class="sec" id="sair" hidden>Sair deste aparelho</button>
+</form>
+<div class="card"><label for="base">Base fixa mensal (R$)</label><input id="base" inputmode="decimal"><button id="saveBase">Salvar base</button></div>
+<div class="card">
+<h2>Seus dados</h2><small>Com a sincronização ligada, excluir, importar ou limpar vale para os dois aparelhos.</small>
+<button class="sec" id="csv">Exportar gastos (CSV)</button>
+<button class="sec" id="bkp">Exportar backup (JSON)</button>
+<label class="btn sec" for="imp" style="color:var(--txt);font-size:16px">Importar backup (JSON)</label>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<button class="sec" id="wipe" style="color:var(--red)">Limpar dados</button>
+</div>
+</section>
+
+<div id="toast" role="status"></div>
+<nav>
+<button class="on" data-t="hoje">Hoje</button><button data-t="gastos">Gastos</button><button data-t="contas">Contas</button><button data-t="ia">IA Texto</button><button data-t="hist">Histórico</button><button data-t="config">Config</button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script>
+/* COLE AQUI a configuração do seu projeto Firebase, no lugar de null:
+   var FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}; */
+var FIREBASE_CONFIG={apiKey:"AIzaSyBKDaRBkHq1pHnU8OvKT5i3zO8K1M3UvIg",authDomain:"usa-2027-c1e8f.firebaseapp.com",projectId:"usa-2027-c1e8f",storageBucket:"usa-2027-c1e8f.firebasestorage.app",messagingSenderId:"503233710614",appId:"1:503233710614:web:297c7444c1d84b6aebc337"};
+(function(){
+"use strict";
+var KEY="usa_2027_state_v1";
+var CATS=["Mercado / Casa","Aluguel / Contas","Gatos","Faculdade Enfermagem","Moto / Combustível","Peças / Reparos","Alimentação fora","Lazer / Outros"];
+var $=function(id){return document.getElementById(id)};
+var fmt=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+function day(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var br=function(d){return d.split("-").reverse().join("/")};
+function num(s){
+  s=String(s).replace(/[^\d.,-]/g,"");
+  if(s.indexOf(",")>-1)s=s.replace(/\./g,"").replace(",",".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  var n=Math.round(parseFloat(s)*100)/100;
+  return isFinite(n)&&n>0?n:0;
+}
+function clean(o){
+  o=o||{};
+  var pos=function(v){v=Number(v);return isFinite(v)&&v>0?v:0};
+  var ok=function(x){return x&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)};
+  return{
+    base:o.base===undefined?5900:pos(o.base),
+    ganhos:(Array.isArray(o.ganhos)?o.ganhos:[]).filter(ok).map(function(g){return{id:String(g.id||uid()),data:g.data,bar:pos(g.bar),moto:pos(g.moto),comb:pos(g.comb)}}),
+    contas:(Array.isArray(o.contas)?o.contas:[]).filter(ok).map(function(c){return{id:String(c.id||uid()),data:c.data,valor:pos(c.valor),cat:CATS.indexOf(c.cat)>-1?c.cat:CATS[1],desc:String(c.desc||""),pago:!!c.pago,mensal:!!c.mensal}}),
+    gastos:(Array.isArray(o.gastos)?o.gastos:[]).filter(ok).map(function(g){return{id:String(g.id||uid()),data:g.data,valor:pos(g.valor),cat:CATS.indexOf(g.cat)>-1?g.cat:CATS[7],desc:String(g.desc||""),pag:String(g.pag||"Pix")}})
+  };
+}
+var S=clean();
+try{var raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}catch(e){}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.tm);t.tm=setTimeout(function(){t.style.display="none"},3200)}
+function save(msg){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg="Sem armazenamento: os dados somem ao fechar."}
+  push();render();if(msg)toast(msg);
+}
+var liq=function(g){return g.bar+g.moto-g.comb};
+var sum=function(a,f){return a.reduce(function(t,x){return t+f(x)},0)};
+var byDate=function(a,b){return b.data.localeCompare(a.data)};
+var delBtn=function(t,id){return'<button type="button" class="del" data-del="'+t+'" data-id="'+esc(id)+'">Excluir</button>'};
+
+function nextMonth(d){
+  var p=d.split("-").map(Number),y=p[1]===12?p[0]+1:p[0],m=p[1]%12+1;
+  return y+"-"+String(m).padStart(2,"0")+"-"+String(Math.min(p[2],new Date(y,m,0).getDate())).padStart(2,"0");
+}
+function renderContas(){
+  var m=$("mesC").value||day().slice(0,7),hoje=day();
+  var asc=function(a,b){return a.data.localeCompare(b.data)};
+  var item=function(c){
+    var late=!c.pago&&c.data<hoje;
+    return'<div class="item"><div class="row"><div><strong>'+esc(c.desc||c.cat)+"</strong><br><small"+(late?' style="color:var(--red)"':"")+">"+(late?"Atrasada, venceu ":"Vence ")+br(c.data)+(c.mensal?", mensal":"")+"</small></div><strong>"+fmt(c.valor)+'</strong></div><div class="row" style="margin-top:8px"><button type="button" class="del" style="color:var(--green)" data-pay="'+esc(c.id)+'">'+(c.pago?"Desfazer pagamento":"Marcar como paga")+"</button>"+delBtn("contas",c.id)+"</div></div>";
+  };
+  var P=S.contas.filter(function(c){return!c.pago&&c.data.slice(0,7)<=m}).sort(asc);
+  $("cTot").textContent=fmt(sum(P,function(c){return c.valor}));
+  $("pend").innerHTML=P.map(item).join("")||'<p class="mut" style="padding-top:10px">Nenhuma conta pendente.</p>';
+  $("pagas").innerHTML=S.contas.filter(function(c){return c.pago&&c.data.slice(0,7)===m}).sort(asc).map(item).join("")||'<p class="mut">Nenhuma conta paga neste mês.</p>';
+}
+
+function render(){
+  renderContas();
+  var m=$("mes").value||day().slice(0,7);
+  var inMonth=function(x){return x.data.slice(0,7)===m};
+  var G=S.ganhos.filter(inMonth),E=S.gastos.filter(inMonth);
+  var ent=sum(G,liq),out=sum(E,function(x){return x.valor}),left=ent-out;
+  $("kIn").textContent=fmt(ent);$("kOut").textContent=fmt(out);$("kLeft").textContent=fmt(left);
+  $("kLeft").style.color=left<0?"var(--red)":"var(--gold)";
+  $("kBase").textContent=fmt(S.base);
+  var pct=S.base?ent/S.base*100:0;
+  $("baseBar").style.width=Math.max(0,Math.min(100,pct))+"%";
+  $("baseTxt").textContent=!S.base?"Defina a base em Config.":ent>=S.base?"Base coberta. "+fmt(ent-S.base)+" acima.":"Entradas cobrem "+Math.floor(Math.max(0,pct))+"% da base. Faltam "+fmt(S.base-ent)+".";
+  $("resumo").innerHTML=CATS.map(function(c){
+    var v=sum(E.filter(function(x){return x.cat===c}),function(x){return x.valor});
+    if(!v)return"";var p=Math.round(v/out*100);
+    return'<div class="row"><span>'+c+'</span><small>'+fmt(v)+" ("+p+'%)</small></div><div class="bar"><i style="width:'+p+'%"></i></div>';
+  }).join("")||'<p class="mut">Nenhum gasto neste mês.</p>';
+  var f=$("filtro").value;
+  $("lista").innerHTML=E.filter(function(x){return!f||x.cat===f}).sort(byDate).map(function(x){
+    return'<div class="item row"><div><strong>'+fmt(x.valor)+"</strong> "+esc(x.desc||x.cat)+"<br><small>"+br(x.data)+", "+x.cat+", "+esc(x.pag)+"</small></div>"+delBtn("gastos",x.id)+"</div>";
+  }).join("")||'<p class="mut" style="padding-top:10px">Nada para mostrar.</p>';
+  $("ganhos").innerHTML=S.ganhos.slice().sort(byDate).map(function(g){
+    return'<div class="item row"><div><strong>'+fmt(liq(g))+"</strong> em "+br(g.data)+"<br><small>Barbearia "+fmt(g.bar)+", Moto "+fmt(g.moto)+", Comb./manut. "+fmt(g.comb)+"</small></div>"+delBtn("ganhos",g.id)+"</div>";
+  }).join("")||'<p class="mut">Lance seu primeiro ganho na aba Hoje.</p>';
+}
+
+$("logo").onerror=function(){this.onerror=null;this.src=document.querySelector('link[rel="icon"]').href};
+if($("logo").complete&&!$("logo").naturalWidth)$("logo").onerror();
+$("eCat").innerHTML=CATS.map(function(c){return"<option>"+c+"</option>"}).join("");
+$("filtro").innerHTML='<option value="">Todas as categorias</option>'+$("eCat").innerHTML;
+$("mes").value=day().slice(0,7);$("gData").value=$("eData").value=day();$("base").value=String(S.base).replace(".",",");
+$("mes").onchange=$("filtro").onchange=render;
+
+/* toque duplo no lugar de confirm() */
+function armed(b){
+  if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.old;return true}
+  b.dataset.arm=1;b.dataset.old=b.textContent;b.textContent="Confirmar?";
+  setTimeout(function(){if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.old}},3000);
+  return false;
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.t){
+    document.querySelectorAll("section,nav button").forEach(function(x){x.classList.toggle("on",x.id===b.dataset.t||x===b)});
+    scrollTo(0,0);
+  }
+  if(b.dataset.pay){
+    var c=S.contas.filter(function(x){return x.id===b.dataset.pay})[0];if(!c)return;
+    var gid="c_"+c.id;
+    S.gastos=S.gastos.filter(function(x){return x.id!==gid});
+    c.pago=!c.pago;
+    if(c.pago){
+      S.gastos.push({id:gid,data:day(),valor:c.valor,cat:c.cat,desc:c.desc,pag:$("cPag").value});
+      if(c.mensal){
+        var d=nextMonth(c.data),nid=c.id.split("_")[0]+"_"+d.slice(0,7);
+        if(!S.contas.some(function(x){return x.id===nid}))S.contas.push({id:nid,data:d,valor:c.valor,cat:c.cat,desc:c.desc,pago:false,mensal:true});
+      }
+    }
+    save(c.pago?"Paga e lançada em Gastos":"Pagamento desfeito");
+  }
+  if(b.dataset.del&&armed(b)){
+    var t=b.dataset.del;S[t]=S[t].filter(function(x){return x.id!==b.dataset.id});save("Excluído");
+  }
+});
+
+$("fGanho").onsubmit=function(e){
+  e.preventDefault();
+  var g={id:uid(),data:$("gData").value,bar:num($("gBar").value),moto:num($("gMoto").value),comb:num($("gComb").value)};
+  if(!g.bar&&!g.moto&&!g.comb)return toast("Digite pelo menos um valor.");
+  S.ganhos.push(g);$("gBar").value=$("gMoto").value=$("gComb").value="";save("Ganhos salvos");
+};
+$("cCat").innerHTML=$("eCat").innerHTML;$("cCat").value=CATS[1];
+$("mesC").value=day().slice(0,7);$("cData").value=day();$("mesC").onchange=renderContas;
+$("fConta").onsubmit=function(e){
+  e.preventDefault();
+  var v=num($("cVal").value);if(!v)return toast("Digite o valor da conta.");
+  S.contas.push({id:uid(),data:$("cData").value,valor:v,cat:$("cCat").value,desc:$("cDesc").value.trim(),pago:false,mensal:$("cMensal").checked});
+  $("cVal").value=$("cDesc").value="";$("cMensal").checked=false;save("Conta salva");
+};
+$("fGasto").onsubmit=function(e){
+  e.preventDefault();
+  var v=num($("eVal").value);if(!v)return toast("Digite o valor do gasto.");
+  S.gastos.push({id:uid(),data:$("eData").value,valor:v,cat:$("eCat").value,desc:$("eDesc").value.trim(),pag:$("ePag").value});
+  $("eVal").value=$("eDesc").value="";save("Gasto salvo");
+};
+
+/* IA Texto: a primeira regra que combinar vence */
+var RULES=[
+  [/pe[çc]a|reparo|oficina|pneu|conserto|[óo]leo|rela[çc][ãa]o|pastilha/,5],
+  [/gasolina|combust|etanol|abasteci/,4],
+  [/barbearia|barbeiro|cortes?\b|barba\b/,"bar"],
+  [/moto\b|uber|\b99\b(?=.*\d)|ifood.*(ganh|entreg)|lalamove|keeta|corrida|entrega/,"moto"],
+  [/mercado|feira|casa\b|padaria/,0],
+  [/aluguel|luz|[áa]gua\b|internet|conta|boleto/,1],
+  [/gato|ra[çc][ãa]o|areia|veterin/,2],
+  [/faculdade|enfermagem|mensalidade|ap+ostila|livro/,3],
+  [/lanche|almo[çc]o|janta|pizza|restaurante|ifood|caf[ée]/,6]
+];
+var last=[];
+$("parse").onclick=function(){
+  var g={id:uid(),data:day(),bar:0,moto:0,comb:0},exp=[],lines=[],skip=[];
+  $("txt").value.split(/[\n;]+|,(?!\d)|\s+e\s+/i).forEach(function(part){
+    var p=part.trim();if(!p)return;
+    var low=p.toLowerCase(),m=low.match(/\d+(?:[.,]\d+)*/g),v=m?num(m[m.length-1]):0;
+    if(!v){skip.push(p);return}
+    var data=/\bontem\b/.test(low)?day(-1):day();
+    var r=RULES.filter(function(x){return x[0].test(low)})[0],k=r?r[1]:7;
+    if(k==="bar"||k==="moto"){
+      var alvo=g;
+      if(data!==g.data){alvo={id:uid(),data:data,bar:0,moto:0,comb:0};S.ganhos.push(alvo);last.push(alvo.id)}
+      alvo[k]+=v;lines.push((k==="bar"?"Barbearia ":"Moto ")+fmt(v));
+    }else{
+      var pag=/cr[ée]dito/.test(low)?"Crédito":/d[ée]bito/.test(low)?"Débito":/dinheiro/.test(low)?"Dinheiro":"Pix";
+      exp.push({id:uid(),data:data,valor:v,cat:CATS[k],desc:p,pag:pag});lines.push(CATS[k]+" "+fmt(v));
+    }
+  });
+  if(!lines.length)return toast("Não achei valores. Ex.: mercado 65");
+  if(g.bar||g.moto){S.ganhos.push(g);last.push(g.id)}
+  exp.forEach(function(x){S.gastos.push(x);last.push(x.id)});
+  $("txt").value="";
+  $("res").innerHTML="<p style='margin-top:12px'>Lançado:<br>"+lines.map(esc).join("<br>")+(skip.length?"<br><small>Ignorado (sem valor): "+esc(skip.join(", "))+"</small>":"")+'</p><button type="button" class="sec" id="undo">Desfazer</button>';
+  var ids=last;last=[];
+  $("undo").onclick=function(){
+    var keep=function(x){return ids.indexOf(x.id)<0};
+    S.ganhos=S.ganhos.filter(keep);S.gastos=S.gastos.filter(keep);$("res").innerHTML="";save("Lançamento desfeito");
+  };
+  save("Lançado");
+};
+
+$("saveBase").onclick=function(){S.base=num($("base").value);save("Base salva")};
+function share(name,content,type){
+  var blob=new Blob([content],{type:type});
+  try{
+    var file=new File([blob],name,{type:type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){});return}
+  }catch(e){}
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
+}
+$("csv").onclick=function(){
+  var q=function(s){s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  var rows=["Data;Categoria;Descrição;Pagamento;Valor"].concat(S.gastos.slice().sort(byDate).map(function(x){
+    return[br(x.data),q(x.cat),q(x.desc),q(x.pag),x.valor.toFixed(2).replace(".",",")].join(";");
+  }));
+  share("usa2027-gastos.csv","\ufeff"+rows.join("\r\n"),"text/csv;charset=utf-8");
+};
+$("bkp").onclick=function(){share("usa2027-backup-"+day()+".json",JSON.stringify(S,null,2),"application/json")};
+$("imp").onchange=function(){
+  var f=this.files[0],input=this;if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!Array.isArray(o.ganhos)||!Array.isArray(o.gastos))throw 0;
+      if(!Array.isArray(o.contas))o.contas=S.contas;
+      S=clean(o);$("base").value=String(S.base).replace(".",",");save("Backup importado");
+    }catch(e){toast("Arquivo inválido. Escolha um backup do USA 2027.")}
+    input.value="";
+  };
+  r.readAsText(f);
+};
+$("wipe").onclick=function(){if(armed(this)){S=clean();$("base").value="5900";$("res").innerHTML="";save("Dados apagados")}};
+/* ---------- Sincronização (Firebase) ---------- */
+var SKEY="usa_2027_sync_v1",COLS=["ganhos","gastos","contas"],ref=null,db=null,offs=[];
+var vazio=function(uid){return{uid:uid||"",base:5900,ganhos:{},gastos:{},contas:{}}};
+var shadow=vazio();
+try{shadow=JSON.parse(localStorage.getItem(SKEY))||shadow;shadow.contas=shadow.contas||{}}catch(e){}
+var keep=function(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(shadow))}catch(e){}};
+var mapa=function(a){var m={};a.forEach(function(x){m[x.id]=JSON.stringify(x)});return m};
+function falha(e){
+  var m=e&&e.code==="permission-denied"?"Acesso negado: confira as regras do Firestore.":"Falha ao sincronizar ("+(e&&e.code||"erro")+").";
+  $("st").textContent=$("syncMsg").textContent=m;toast(m);
+}
+/* envia só o que mudou desde a última sincronização */
+function push(){
+  if(!ref)return;
+  COLS.forEach(function(n){
+    var now=mapa(S[n]),old=shadow[n];
+    Object.keys(now).forEach(function(id){if(now[id]!==old[id])ref.collection(n).doc(id).set(JSON.parse(now[id])).catch(falha)});
+    Object.keys(old).forEach(function(id){if(!(id in now))ref.collection(n).doc(id).delete().catch(falha)});
+    shadow[n]=now;
+  });
+  if(S.base!==shadow.base){ref.collection("config").doc("main").set({base:S.base}).catch(falha);shadow.base=S.base}
+  keep();
+}
+function ligar(user){
+  var r=db.collection("users").doc(user.uid);
+  r.collection("config").doc("main").get({source:"server"}).catch(function(e){if(e.code!=="unavailable")throw e}).then(function(){
+    if(shadow.uid!==user.uid)shadow=vazio(user.uid);
+    ref=r;push();
+    COLS.forEach(function(n){
+      offs.push(r.collection(n).onSnapshot({includeMetadataChanges:true},function(q){
+        if(q.metadata.fromCache&&q.empty&&Object.keys(shadow[n]).length)return;
+        var o={};o[n]=q.docs.map(function(d){return d.data()});
+        S[n]=clean(o)[n];shadow[n]=mapa(S[n]);keep();render();
+        $("st").textContent=q.metadata.fromCache||q.metadata.hasPendingWrites?"Aguardando conexão":"Sincronizado";
+      },falha));
+    });
+    offs.push(r.collection("config").doc("main").onSnapshot(function(d){
+      if(!d.exists)return;
+      S.base=shadow.base=clean(d.data()).base;$("base").value=String(S.base).replace(".",",");keep();render();
+    },falha));
+  }).catch(falha);
+}
+function iniciarSync(){
+  var btn=$("fLogin");
+  if(!FIREBASE_CONFIG||!window.firebase){
+    $("syncMsg").textContent=FIREBASE_CONFIG?"Sem conexão com o Firebase. Abra de novo com internet.":"Falta colar a configuração do Firebase no index.html.";
+    $("loginBox").hidden=true;btn.onsubmit=function(e){e.preventDefault()};return;
+  }
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(function(){});
+  var auth=firebase.auth();
+  function entrar(metodo){
+    if(!$("email").value.trim()||!$("senha").value)return toast("Preencha o e-mail e a senha.");
+    auth[metodo]($("email").value.trim(),$("senha").value).catch(function(e){
+      toast(e.code==="auth/email-already-in-use"?"Essa conta já existe. Toque em Entrar.":e.code==="auth/weak-password"?"A senha precisa de 6 caracteres.":e.code==="auth/invalid-email"?"E-mail inválido. Confira se digitou completo.":/invalid-credential|invalid-login|wrong-password|user-not-found/.test(e.code)?"E-mail ou senha não conferem. Sem conta ainda? Toque em Criar conta.":e.code==="auth/network-request-failed"?"Sem conexão. Confira a internet.":"Não deu para entrar ("+e.code+").");
+    });
+  }
+  btn.onsubmit=function(e){e.preventDefault();entrar("signInWithEmailAndPassword")};
+  $("criar").onclick=function(){entrar("createUserWithEmailAndPassword")};
+  $("sair").onclick=function(){
+    if(!navigator.onLine)return toast("Conecte à internet antes de sair.");
+    if(!armed(this))return;
+    offs.forEach(function(f){f()});ref=null;
+    try{localStorage.removeItem(KEY);localStorage.removeItem(SKEY)}catch(e){}
+    auth.signOut().then(function(){location.reload()});
+  };
+  auth.onAuthStateChanged(function(u){
+    $("loginBox").hidden=!!u;$("sair").hidden=!u;
+    if(u){$("syncMsg").textContent="Conectado como "+u.email;$("st").textContent="Conectando";ligar(u)}
+  });
+}
+render();
+iniciarSync();
+})();
+</script>
+</body>
+</html>
